@@ -1,0 +1,616 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradeView - Forex Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #0b0e11;
+    color: #ddd;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: #131722;
+    padding: 18px 25px;
+    border-bottom: 1px solid #30343f;
+    display: flex;
+    justify-content: space-between;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+    color: white;
+}
+
+.logo span {
+    color: #2962ff;
+}
+
+.status {
+    color: #089981;
+}
+
+.container {
+    display: grid;
+    grid-template-columns: 220px 1fr 250px;
+    min-height: 85vh;
+}
+
+.sidebar, .trading {
+    background: #131722;
+    padding: 18px;
+}
+
+.sidebar {
+    border-right: 1px solid #30343f;
+}
+
+.trading {
+    border-left: 1px solid #30343f;
+}
+
+h3 {
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.pair {
+    padding: 13px 8px;
+    border-bottom: 1px solid #292d38;
+    cursor: pointer;
+}
+
+.pair:hover, .pair.active {
+    background: #252a36;
+}
+
+.main {
+    padding: 20px;
+    min-width: 0;
+}
+
+.instrument {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.instrument h2 {
+    color: white;
+    font-size: 21px;
+}
+
+.instrument p {
+    color: #888;
+    margin-top: 5px;
+    font-size: 12px;
+}
+
+.timeframes {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.timeframes button {
+    background: #252a36;
+    color: #ddd;
+    border: none;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+.timeframes button.active {
+    background: #2962ff;
+}
+
+.chart {
+    width: 100%;
+    height: 470px;
+    background: #131722;
+    border: 1px solid #30343f;
+}
+
+.chart iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.card {
+    background: #131722;
+    padding: 18px;
+    border: 1px solid #30343f;
+}
+
+.card p {
+    color: #aaa;
+    line-height: 1.8;
+    font-size: 12px;
+}
+
+.field {
+    margin-bottom: 15px;
+}
+
+.field label {
+    display: block;
+    color: #888;
+    margin-bottom: 8px;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    background: #0b0e11;
+    color: white;
+    border: 1px solid #30343f;
+}
+
+.tabs {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 20px;
+}
+
+.tabs button {
+    width: 50%;
+    padding: 11px;
+    border: none;
+    color: white;
+    background: #30343f;
+    cursor: pointer;
+}
+
+.buy.active {
+    background: #089981;
+}
+
+.sell.active {
+    background: #f23645;
+}
+
+.trade-btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    background: #089981;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.trade-btn.sell {
+    background: #f23645;
+}
+
+.summary {
+    margin: 18px 0;
+    padding: 12px 0;
+    border-top: 1px solid #30343f;
+    border-bottom: 1px solid #30343f;
+    line-height: 2;
+    font-size: 12px;
+}
+
+.position {
+    border-bottom: 1px solid #30343f;
+    padding: 12px 0;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.position button {
+    padding: 5px 8px;
+    background: #30343f;
+    border: none;
+    color: white;
+    cursor: pointer;
+}
+
+footer {
+    text-align: center;
+    padding: 18px;
+    background: #131722;
+    color: #888;
+    font-size: 11px;
+}
+
+@media(max-width: 1000px) {
+    .container {
+        grid-template-columns: 180px 1fr;
+    }
+
+    .trading {
+        grid-column: 1 / -1;
+        border-left: none;
+        border-top: 1px solid #30343f;
+    }
+}
+
+@media(max-width: 600px) {
+    .container {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sidebar, .trading {
+        border: none;
+        border-bottom: 1px solid #30343f;
+    }
+
+    .chart {
+        height: 350px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .timeframes {
+        overflow-x: auto;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">TRADE<span>VIEW</span></div>
+    <div class="status">● Market Data</div>
+</header>
+
+<!-- Market Ticker -->
+<div style="height:48px;background:#131722">
+    <div class="tradingview-widget-container">
+        <div class="tradingview-widget-container__widget"></div>
+        <script src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+        {
+            "symbols": [
+                {"proName":"FX:EURUSD","title":"EUR/USD"},
+                {"proName":"FX:GBPUSD","title":"GBP/USD"},
+                {"proName":"FX:USDJPY","title":"USD/JPY"},
+                {"proName":"OANDA:XAUUSD","title":"GOLD"}
+            ],
+            "colorTheme":"dark",
+            "isTransparent":true,
+            "displayMode":"adaptive",
+            "locale":"en"
+        }
+        </script>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- Watchlist -->
+    <aside class="sidebar">
+        <h3>MARKET WATCH</h3>
+        <div id="watchlist"></div>
+    </aside>
+
+    <!-- Main Chart -->
+    <main class="main">
+
+        <div class="instrument">
+            <div>
+                <h2 id="pairName">XAUUSD</h2>
+                <p id="pairDescription">Gold / US Dollar</p>
+            </div>
+            <div style="color:#089981">LIVE CHART</div>
+        </div>
+
+        <div class="timeframes">
+            <button onclick="changeTime('1',this)">1m</button>
+            <button onclick="changeTime('5',this)">5m</button>
+            <button onclick="changeTime('15',this)">15m</button>
+            <button onclick="changeTime('30',this)">30m</button>
+            <button class="active" onclick="changeTime('60',this)">1H</button>
+            <button onclick="changeTime('240',this)">4H</button>
+            <button onclick="changeTime('D',this)">1D</button>
+        </div>
+
+        <div class="chart" id="chart"></div>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>MARKET INFORMATION</h3>
+                <p>Selected Pair: <strong id="infoPair">XAUUSD</strong></p>
+                <p>Market: Forex / Metals</p>
+                <p>Provider: TradingView</p>
+                <p>Timeframe: <strong id="infoTime">1 Hour</strong></p>
+            </div>
+
+            <div class="card">
+                <h3>MARKET ANALYSIS</h3>
+                <p>
+                    Analyze market movements using candlesticks,
+                    support and resistance, trend lines, RSI,
+                    and moving averages.
+                </p>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Paper Trading -->
+    <aside class="trading">
+
+        <h3>PAPER TRADING</h3>
+
+        <div class="tabs">
+            <button class="buy active" id="buy" onclick="setSide('BUY')">BUY</button>
+            <button class="sell" id="sell" onclick="setSide('SELL')">SELL</button>
+        </div>
+
+        <div class="field">
+            <label>Instrument</label>
+            <select id="tradePair"></select>
+        </div>
+
+        <div class="field">
+            <label>Lot Size</label>
+            <input type="number" id="lots" value="0.10" min="0.01" step="0.01">
+        </div>
+
+        <div class="field">
+            <label>Stop Loss (Pips)</label>
+            <input type="number" id="sl" value="0" min="0">
+        </div>
+
+        <div class="field">
+            <label>Take Profit (Pips)</label>
+            <input type="number" id="tp" value="0" min="0">
+        </div>
+
+        <div class="summary">
+            <p>Balance: $10,000.00</p>
+            <p>Position: <strong id="lotDisplay">0.10</strong> lots</p>
+            <p>Order: Market Simulation</p>
+        </div>
+
+        <button class="trade-btn" id="tradeButton" onclick="placeTrade()">
+            BUY / LONG
+        </button>
+
+        <p style="color:#888;font-size:10px;margin-top:12px">
+            Demo trading only. No real orders are executed.
+        </p>
+
+        <br>
+
+        <h3>OPEN POSITIONS</h3>
+        <div id="positions" style="color:#888;font-size:12px">
+            No open positions.
+        </div>
+
+    </aside>
+
+</div>
+
+<footer>
+    TRADEVIEW PRO © 2026 | FOREX MARKET ANALYTICS
+    <br><br>
+    Educational project only. Not financial advice.
+</footer>
+
+<script>
+
+// Market list
+const markets = [
+    ["XAUUSD","Gold / US Dollar","OANDA:XAUUSD"],
+    ["EURUSD","Euro / US Dollar","FX:EURUSD"],
+    ["GBPUSD","British Pound / US Dollar","FX:GBPUSD"],
+    ["USDJPY","US Dollar / Japanese Yen","FX:USDJPY"],
+    ["AUDUSD","Australian Dollar / US Dollar","FX:AUDUSD"],
+    ["USDCAD","US Dollar / Canadian Dollar","FX:USDCAD"],
+    ["USDCHF","US Dollar / Swiss Franc","FX:USDCHF"],
+    ["NZDUSD","New Zealand Dollar / US Dollar","FX:NZDUSD"]
+];
+
+let selected = 0;
+let timeframe = "60";
+let side = "BUY";
+let positions = [];
+
+// Display watchlist
+function showWatchlist() {
+    document.getElementById("watchlist").innerHTML =
+        markets.map((m, i) => `
+            <div class="pair ${i === selected ? 'active' : ''}"
+                onclick="selectPair(${i})">
+                <strong>${m[0]}</strong>
+                <br>
+                <small style="color:#888">${m[1]}</small>
+            </div>
+        `).join("");
+}
+
+// Load TradingView chart
+function loadChart() {
+    let chart = document.getElementById("chart");
+    chart.innerHTML = "";
+
+    let container = document.createElement("div");
+    container.className = "tradingview-widget-container";
+    container.style.height = "100%";
+    container.style.width = "100%";
+
+    let widget = document.createElement("div");
+    widget.className = "tradingview-widget-container__widget";
+    widget.style.height = "100%";
+    widget.style.width = "100%";
+
+    container.appendChild(widget);
+    chart.appendChild(container);
+
+    let script = document.createElement("script");
+    script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+    script.async = true;
+
+    script.textContent = JSON.stringify({
+        autosize: true,
+        symbol: markets[selected][2],
+        interval: timeframe,
+        timezone: "Asia/Manila",
+        theme: "dark",
+        style: "1",
+        locale: "en",
+        allow_symbol_change: true,
+        hide_volume: false,
+        save_image: false,
+        calendar: false,
+        support_host: "https://www.tradingview.com"
+    });
+
+    container.appendChild(script);
+}
+
+// Select market
+function selectPair(index) {
+    selected = index;
+
+    document.getElementById("pairName").textContent = markets[index][0];
+    document.getElementById("pairDescription").textContent = markets[index][1];
+    document.getElementById("infoPair").textContent = markets[index][0];
+    document.getElementById("tradePair").value = markets[index][0];
+
+    showWatchlist();
+    loadChart();
+}
+
+// Change timeframe
+function changeTime(value, button) {
+    timeframe = value;
+
+    document.querySelectorAll(".timeframes button").forEach(b => {
+        b.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    const names = {
+        "1":"1 Minute",
+        "5":"5 Minutes",
+        "15":"15 Minutes",
+        "30":"30 Minutes",
+        "60":"1 Hour",
+        "240":"4 Hours",
+        "D":"1 Day"
+    };
+
+    document.getElementById("infoTime").textContent = names[value];
+    loadChart();
+}
+
+// Select Buy or Sell
+function setSide(value) {
+    side = value;
+
+    document.getElementById("buy").classList.toggle("active", value === "BUY");
+    document.getElementById("sell").classList.toggle("active", value === "SELL");
+
+    let button = document.getElementById("tradeButton");
+    button.textContent = value === "BUY" ? "BUY / LONG" : "SELL / SHORT";
+    button.classList.toggle("sell", value === "SELL");
+}
+
+// Update lot size
+document.getElementById("lots").addEventListener("input", function() {
+    document.getElementById("lotDisplay").textContent =
+        (Number(this.value) || 0).toFixed(2);
+});
+
+// Place simulated trade
+function placeTrade() {
+    let lots = Number(document.getElementById("lots").value);
+    let sl = Number(document.getElementById("sl").value);
+    let tp = Number(document.getElementById("tp").value);
+
+    if (!Number.isFinite(lots) || lots <= 0 || sl < 0 || tp < 0) {
+        alert("Please enter valid trade values.");
+        return;
+    }
+
+    let order = {
+        id: Date.now(),
+        pair: document.getElementById("tradePair").value,
+        side: side,
+        lots: lots,
+        sl: sl,
+        tp: tp
+    };
+
+    positions.push(order);
+    showPositions();
+
+    alert(side + " order placed successfully! (Demo)");
+}
+
+// Show open positions
+function showPositions() {
+    let box = document.getElementById("positions");
+
+    if (positions.length === 0) {
+        box.textContent = "No open positions.";
+        return;
+    }
+
+    box.innerHTML = positions.map(p => `
+        <div class="position">
+            <strong style="color:${p.side === 'BUY' ? '#089981' : '#f23645'}">
+                ${p.side}
+            </strong>
+            ${p.pair}
+            <br>
+            Size: ${p.lots.toFixed(2)} lots
+            <br>
+            SL: ${p.sl || 'None'} | TP: ${p.tp || 'None'}
+            <br>
+            <button onclick="closeTrade(${p.id})">Close Position</button>
+        </div>
+    `).join("");
+}
+
+// Close simulated trade
+function closeTrade(id) {
+    positions = positions.filter(p => p.id !== id);
+    showPositions();
+}
+
+// Initialize website
+function start() {
+    document.getElementById("tradePair").innerHTML =
+        markets.map(m => `<option value="${m[0]}">${m[0]}</option>`).join("");
+
+    showWatchlist();
+    loadChart();
+}
+
+start();
+
+</script>
+
+</body>
+</html>
